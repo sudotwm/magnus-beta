@@ -93,6 +93,7 @@ padding: 20px;
 
   <script src="https://js.puter.com/v2/"></script>
   <script>
+    puter.init({ ui: false });
     const MAGNUS_SYSTEM_PROMPT = `You are Magnus — witty, cheeky, surfer-GenZ.`;
     const chatEl = document.getElementById('chat');
     const form = document.getElementById('inputForm');
@@ -154,7 +155,7 @@ padding: 20px;
       }, 1000);
 
       try {
-        const resp = await puter.ai.chat(MAGNUS_SYSTEM_PROMPT + "\nUser: " + val + "\nAssistant:", { model:'gpt-5-nano', stream:true });
+        const resp = await puter.ai.chat(MAGNUS_SYSTEM_PROMPT + "\nUser: " + val + "\nAssistant:", { model:'gpt-5-nano', stream:true, ui: false  });
         let output = '';
         if(resp && typeof resp[Symbol.asyncIterator] === 'function') {
           for await (const part of resp) {
@@ -176,3 +177,4 @@ padding: 20px;
   </script>
 </body>
 </html>
+
