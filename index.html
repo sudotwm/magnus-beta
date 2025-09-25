@@ -1,0 +1,178 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Magnus</title>
+  <style>
+    body {
+      margin:0;
+        background: linear-gradient(to top, #272a36, #1c1f2b, #272a36, #3b4159);
+  background-size: cover;
+  background-size: 100% 3px;
+      color:#00ff9c;
+      font-family:"IBM Plex Mono", monospace;
+      font-size:14px;
+      line-height:1.4;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+    .terminal {
+  width: 100%;
+  /* max-width: 900px; */
+  background: #000;
+  padding: 20px;
+  /* border: 2px solid #00ff9c; */
+  /* box-shadow: 0 0 20px rgba(0, 255, 156, 0.3); */
+  height: 95vh;
+  overflow: auto;
+    }
+    #inputForm {
+position:absolute;bottom:20px;width: calc(100% - 40px);
+padding: 20px;
+    }
+    .line { white-space: pre-wrap; }
+    .system { color:#00ff9c; }
+    .user { color:#ff0050; }
+    .bot { color:#e6e6e6; }
+    input {
+      background:transparent;
+      border:none;
+      color:#fff;
+      font-family:inherit;
+      font-size:14px;
+      width:100%;
+      outline:none;
+    }
+    .prompt { color:#00ff9c; }
+    .boot-line { visibility:hidden; }
+    .ln { color:#f0f0f0; margin-right:6px; }
+    .keyword { color:#00ff9c; }
+    .command { color:#ffcc00; }
+    .string { color:#00ccff; }
+    .error { color:#ff0050; }
+  </style>
+</head>
+<body>
+  <div class="terminal">
+    <section id="intro">
+      <div class="command"><span class="ln">******</span> <span class="error" id="date"></span></div>
+      <div class="title"><span class="ln">******</span> 3051GW.(CWR022) - 82.09 Cols<br><span class="ln">******</span> <span class="string">00001 00404 Scroll ==&gt; CSR</span></div><br>
+      <pre>
+██╗  ██╗██╗     ██████╗ 
+██║  ██║██║     ██╔══██╗
+███████║██║     ██║  ██║
+██╔══██║██║     ██║  ██║
+██║  ██║███████╗██████╔╝
+╚═╝  ╚═╝╚══════╝╚═════╝
+      </pre><br>
+      <div id="bootSequenceContainer">
+        <div class="boot-line" data-delay="500"><span>LOADING MAGNUS </span><span>....................</span></div>
+        <div class="boot-line" data-delay="700"><span class="command">MAGNUS LOADED</span><br><br></div>
+        <div class="boot-line" data-delay="800"><span class="ln">000001</span> <span class="keyword">&gt;&gt; Hello ©/-\/V '/9µ 12€q|&gt; +/-/|§?</span></div>
+        <div class="boot-line" data-delay="1000"><span class="ln">000002</span> <span class="command">// System Online //</span></div>
+        <div class="boot-line" data-delay="1200"><span class="ln">000003</span> <span class="command">// Magnus Assist Engaged//</span></div>
+        <div class="boot-line" data-delay="1400"><span class="ln">000004</span> &nbsp;</div>
+        <div class="boot-line" data-delay="1600"><span class="ln">000005</span> <span class="keyword">&gt;&gt; You are connected to:</span></div>
+        <div class="boot-line" data-delay="1800"><span class="ln">000006</span> Codename: <span style="color:#ff8383">heavylildude [hld]</span></div>
+        <div class="boot-line" data-delay="2000"><span class="ln">000007</span> Occupation: <span style="color:#eeb7eb">superuser</span></div>
+        <div class="boot-line" data-delay="2200"><span class="ln">000008</span> Email: <span class="string"><a href="mailto:mail@heavylildu.de">mail@heavylildu.de</a></span></div>
+        <div class="boot-line" data-delay="2400"><span class="ln">000009</span> &nbsp;</div>
+      </div>
+    </section>
+
+    <div id="chat"></div>
+
+    <form id="inputForm" style="display:none;position:absolute;bottom:20px;width:90%;max-width:900px;">
+      <span class="prompt">guest@hld:~$ </span>
+      <input id="userInput" type="text" autocomplete="off" />
+    </form>
+  </div>
+
+  <script src="https://js.puter.com/v2/"></script>
+  <script>
+    const MAGNUS_SYSTEM_PROMPT = `You are Magnus — witty, cheeky, surfer-GenZ.`;
+    const chatEl = document.getElementById('chat');
+    const form = document.getElementById('inputForm');
+    const userInput = document.getElementById('userInput');
+    const bootLines = document.querySelectorAll('.boot-line');
+
+    const THINKING_PHRASES = [
+      "Wiring some wires...", "Spraying fire extinguisher on my GPU...", "Reticulating splines...",
+      "Consulting the digital oracle...", "Brewing some gnarly code...", "Charging the whistling birds...",
+      "Herding cats in the CPU...", "Shuffling bits and bytes...", "Waking up the hamsters...",
+      "Parsing the user's vibes...", "Polishing the chrome...", "Calibrating the stoke-o-meter...",
+      "Defragmenting my thoughts...", "Engaging the neural net...", "Tuning the flux capacitor...",
+      "Compiling epicness...", "Untangling the matrix...", "Summoning the code spirits...",
+      "Warming up the thinking tubes...", "Sorting my collection of memes...", "Training the art of the Rising Phoenix...",
+      "Dividing by zero... almost...", "Finding the meaning of life...", "Buffering stoke...",
+      "Checking the surf report...", "Realigning the chakras...", "Consulting R2D2 and C3PO...",
+      "Teaching the silicon to surf...", "Juggling ones and zeros...", "Rerouting power from the main drive...",
+      "Indexing the knowledge matrix...", "Surfing through file systems...", "Compiling the perfect response..."
+    ];
+
+    function appendLine(text, cls="system") {
+      const div = document.createElement('div');
+      div.className = 'line ' + cls;
+      div.innerHTML = text;
+      chatEl.appendChild(div);
+      chatEl.scrollTop = chatEl.scrollHeight;
+      return div;
+    }
+
+    // animate boot lines
+    async function runBoot() {
+      document.getElementById('date').textContent = new Date().toDateString();
+      for (let i=0; i<bootLines.length; i++) {
+        const line = bootLines[i];
+        const delay = line.dataset.delay || 500;
+        await new Promise(r => setTimeout(r, delay));
+        line.style.visibility = 'visible';
+      }
+      await new Promise(r => setTimeout(r, 500));
+      form.style.display = 'block';
+      userInput.focus();
+    }
+    runBoot();
+
+    // handle input submit
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const val = userInput.value.trim();
+      if(!val) return;
+      appendLine(`guest@hld:~$ ${val}`, 'user');
+      userInput.value = '';
+
+      // Thinking animation cycling phrases
+      const thinkingLine = appendLine("[Magnus] ...", 'bot');
+      let phraseIndex = 0;
+      const interval = setInterval(() => {
+        const phrase = THINKING_PHRASES[Math.floor(Math.random() * THINKING_PHRASES.length)];
+        thinkingLine.innerHTML = `[Magnus] ${phrase}`;
+      }, 1000);
+
+      try {
+        const resp = await puter.ai.chat(MAGNUS_SYSTEM_PROMPT + "\nUser: " + val + "\nAssistant:", { model:'gpt-5-nano', stream:true });
+        let output = '';
+        if(resp && typeof resp[Symbol.asyncIterator] === 'function') {
+          for await (const part of resp) {
+            const chunk = part?.text ?? '';
+            if (!chunk) continue;
+            output += chunk;
+            thinkingLine.innerHTML = output;
+          }
+        } else {
+          output = resp?.text || resp;
+          thinkingLine.innerHTML = output;
+        }
+        clearInterval(interval);
+      } catch(err) {
+        clearInterval(interval);
+        thinkingLine.innerHTML = '<i>Error retrieving response.</i>';
+      }
+    });
+  </script>
+</body>
+</html>
